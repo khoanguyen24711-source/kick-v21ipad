@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>V27 FUSION PRO - FINAL</title>
+    <style>
+        :root { --bg: #050505; --accent: #ff3b30; --green: #4cd964; --card: #1c1c1e; --warn: #ffcc00; }
+        body { background: var(--bg); color: #fff; font-family: -apple-system, sans-serif; margin: 0; padding: 0; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        .main-tabs { display: flex; background: #111; border-bottom: 2px solid #333; overflow-x: auto; position: sticky; top: 0; z-index: 100; scrollbar-width: none; }
+        .m-tab { padding: 15px 18px; font-size: 11px; color: #888; flex-shrink: 0; text-align: center; border-right: 1px solid #222; min-width: 90px; font-weight: bold; }
+        .m-tab.active { color: #fff; background: #222; border-bottom: 3px solid var(--accent); }
+        .content { padding: 15px; display: none; padding-bottom: 120px; }
+        .content.active { display: block; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .m-btn { background: var(--card); border: 1px solid #444; color: #fff; padding: 22px 5px; border-radius: 12px; font-size: 13px; font-weight: bold; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.5); }
+        .remote-panel { grid-column: span 2; display: none; background: #111; border-radius: 15px; padding: 15px; border: 1px solid var(--accent); margin: 5px 0 15px 0; }
+        .remote-panel.active { display: block; animation: slideDown 0.2s ease; }
+        .remote-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        @keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+        .r-btn { background: #222; border: 1px solid #333; color: #fff; padding: 16px 0; border-radius: 8px; font-size: 10px; font-weight: bold; }
+        .r-btn:active { background: var(--accent); }
+        .r-btn-pwr { background: linear-gradient(180deg, #a00, #600); border-color: #f00; }
+        .r-btn-cls { background: #444; grid-column: span 3; margin-top: 10px; }
+        .log { position: fixed; bottom: 0; width: 100%; background: #000; color: var(--green); font-size: 10px; padding: 12px; border-top: 1px solid #333; z-index: 200; box-sizing: border-box; font-family: monospace; white-space: nowrap; overflow: hidden; }
+        .kill-active { animation: pulse 1s infinite; background: #f00 !important; color: #fff !important; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="main-tabs">
+    <div class="m-tab active" onclick="tab('t1')">国内/主要</div>
+    <div class="m-tab" onclick="tab('t2')">グローバル</div>
+    <div class="m-tab" onclick="tab('t7')">空調/エアコン</div>
+    <div class="m-tab" onclick="tab('t4')">業務用/PJ</div>
+    <div class="m-tab" onclick="tab('t8')">特権/電子戦</div>
+    <div class="m-tab" onclick="tab('t5')">📡 解析</div>
+</div>
+
+<div id="t1" class="content active">
+    <div class="grid">
+        <div class="m-btn" onclick="toggleRemote('sony')">SONY_TV</div>
+        <div id="p-sony" class="remote-panel"><div class="remote-grid"><button class="r-btn r-btn-pwr" onclick="send(0,1)">電源</button><button class="r-btn" onclick="send(0,6)">入力切替</button><button class="r-btn r-btn-cls" onclick="toggleRemote('sony')">閉じる</button></div></div>
+        
+        <div class="m-btn" onclick="toggleRemote('pana')">PANA_TV</div>
+        <div id="p-pana" class="remote-panel"><div class="remote-grid"><button class="r-btn r-btn-pwr" onclick="send(1,1)">電源</button><button class="r-btn" onclick="send(1,6)">入力切替</button><button class="r-btn r-btn-cls" onclick="toggleRemote('pana')">閉じる</button></div></div>
+
+        <div class="m-btn" onclick="toggleRemote('sharp')">SHARP_TV</div>
+        <div id="p-sharp" class="remote-panel"><div class="remote-grid"><button class="r-btn r-btn-pwr" onclick="send(2,1)">電源</button><button class="r-btn r-btn-cls" onclick="toggleRemote('sharp')">閉じる</button></div></div>
+        
+        <div class="m-btn" onclick="toggleRemote('mit')">MIT_TV (三菱)</div>
+        <div id="p-mit" class="remote-panel"><div class="remote-grid"><button class="r-btn r-btn-pwr" onclick="send(4,1)">電源</button><button class="r-btn r-btn-cls" onclick="toggleRemote('mit')">閉じる</button></div></div>
+    </div>
+</div>
+
+<div id="t7" class="content">
+    <div class="grid">
+        <div class="m-btn" onclick="toggleRemote('ac_dai')">AC_DAIKIN</div>
+        <div id="p-ac_dai" class="remote-panel"><div class="remote-grid"><button class="r-btn r-btn-pwr" onclick="send(30,1)">ON/OFF</button><button class="r-btn" onclick="send(30,2)">温度+</button><button class="r-btn" onclick="send(30,3)">温度-</button><button class="r-btn r-btn-cls" onclick="toggleRemote('ac_dai')">閉じる</button></div></div>
+        
+        <div class="m-btn" onclick="toggleRemote('dyson')">DYSON_FAN</div>
+        <div id="p-dyson" class="remote-panel"><div class="remote-grid"><button class="r-btn r-btn-pwr" onclick="send(35,1)">電源</button><button class="r-btn" onclick="send(35,2)">風量+</button><button class="r-btn r-btn-cls" onclick="toggleRemote('dyson')">閉じる</button></div></div>
+    </div>
+</div>
+
+<div id="t8" class="content">
+    <div class="grid" style="grid-template-columns: 1fr;">
+        <h3 style="font-size:12px; color:var(--warn); margin: 5px 0;">SPECIAL PRIVILEGE</h3>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div class="m-btn" onclick="send(50,1)">LG IN-START</div>
+            <div class="m-btn" onclick="send(51,1)">SAM FACTORY</div>
+            <div class="m-btn" onclick="send(40,1)">NEC SIGNAGE</div>
+        </div>
+
+        <h3 style="font-size:12px; color:var(--accent); margin: 20px 0 5px 0;">ELECTRONIC WARFARE</h3>
+        <button class="m-btn" style="color:var(--accent); border:1px solid var(--accent);" onclick="send(90,1)">📡 IR_JAMMER (38kHz)</button>
+        
+        <button id="killBtn" class="m-btn" style="background:#400; border:2px solid #f00; height:100px; font-size:18px; margin-top:15px;" onclick="sendKill()">💀 全システム強制終了<br><small>(10秒パルス放射)</small></button>
+    </div>
+</div>
+
+<div id="t5" class="content">
+    <div id="scanHistory"><p style="text-align:center;color:#555;padding:20px;">📡 信号解析待機中...</p></div>
+</div>
+
+<div class="log" id="log">> V27 FUSION PRO READY.</div>
+
+<script>
+    let bChar;
+    const S_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+    const C_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+
+    function tab(id){
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.m-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function toggleRemote(id) {
+        const p = document.getElementById('p-' + id);
+        const isActive = p.style.display === 'block';
+        document.querySelectorAll('.remote-panel').forEach(el => el.style.display = 'none');
+        if(!isActive) p.style.display = 'block';
+    }
+
+    async function connect() {
+        if (bChar) return true;
+        try {
+            log("V27を検索中...");
+            const dev = await navigator.bluetooth.requestDevice({ filters: [{ name: "V27_ULTIMATE_BT" }], optionalServices: [S_UUID] });
+            const g = await dev.gatt.connect();
+            const s = await g.getPrimaryService(S_UUID);
+            bChar = await s.getCharacteristic(C_UUID);
+            await bChar.startNotifications();
+            bChar.addEventListener('characteristicvaluechanged', (e) => {
+                const code = new TextDecoder().decode(e.target.value);
+                const hist = document.getElementById('scanHistory');
+                if(hist.querySelector('p')) hist.innerHTML = '';
+                const card = document.createElement('div');
+                card.style = "background:#1c1c1e; padding:12px; margin-bottom:10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; border-left:4px solid var(--green);";
+                card.innerHTML = `<div><b>Capture</b><br><small>0x${code}</small></div><button style="background:var(--green); border:none; padding:10px 15px; border-radius:8px; font-weight:bold;">放つ</button>`;
+                hist.prepend(card);
+            });
+            log("V27 接続成功");
+            return true;
+        } catch (e) { log("接続エラー: " + e); return false; }
+    }
+
+    async function send(m, c) {
+        if(!await connect()) return;
+        try {
+            await bChar.writeValue(new Uint8Array([m, c]));
+            log("EXECUTE: " + m + "-" + c);
+            if(navigator.vibrate) navigator.vibrate(50);
+        } catch (e) { log("送信失敗: " + e); }
+    }
+
+    async function sendKill() {
+        const btn = document.getElementById('killBtn');
+        btn.classList.add('kill-active');
+        btn.innerText = "🚨 攻撃中 (10秒)...";
+        await send(99, 99);
+        
+        setTimeout(() => {
+            btn.classList.remove('kill-active');
+            btn.innerHTML = "💀 全システム強制終了<br><small>(10秒パルス放射)</small>";
+            log("攻撃シーケンス完了。待機状態。");
+        }, 10000);
+    }
+
+    function log(m){ document.getElementById('log').innerText = "> " + m; }
+</script>
+</body>
+</html>
